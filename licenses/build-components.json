@@ -1,0 +1,14 @@
+{
+  "av": "17.1.0",
+  "requests": "2.34.2",
+  "urllib3": "2.7.0",
+  "certifi": "2026.5.20",
+  "charset-normalizer": "3.4.7",
+  "idna": "3.18",
+  "pyinstaller": "6.20.0",
+  "PySide6": "6.11.1",
+  "PySide6_Essentials": "6.11.1",
+  "shiboken6": "6.11.1",
+  "FFmpeg-license": "LGPL version 3 or later",
+  "FFmpeg-build": "--disable-static --enable-shared --libdir=/c/cibw/vendor/lib --prefix=/c/cibw/vendor --disable-programs --disable-doc --disable-libxml2 --disable-lzma --disable-libtheora --disable-libfreetype --disable-libfontconfig --disable-libbluray --disable-libopenjpeg --enable-mediafoundation --enable-version3 --disable-alsa --disable-gnutls --enable-libdav1d --enable-libmp3lame --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopus --enable-libsvtav1 --enable-libvpx --enable-libwebp --disable-libxcb --enable-zlib --enable-libx264 --enable-libx265 --enable-nvenc --enable-nvdec --enable-amf --enable-libvpl --disable-encoder='avui,dca,mlp,opus,s302m,sonic,sonic_ls,truehd' --disable-decoder=sonic --disable-libjack --disable-indev=jack --disable-filter=gfxcapture"
+}

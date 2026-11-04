@@ -1,0 +1,26 @@
+# Match Downloader
+
+Windows 桌面比赛视频下载器（原“球赛下载器”）。
+
+## 使用
+
+从 Releases 下载 MatchDownloader.exe，双击运行。粘贴“我的足球队”小程序链接或可访问的 MP4 地址。
+
+新链接首次需在电脑版微信播放几秒，再选择预览并确认下载。支持分段下载、暂停续传、已有文件识别和下载记录。仅支持可访问且支持 Range 的 MP4，不支持任意小程序口令解析、HLS 或 DRM。
+
+原用户将新 EXE 放在旧程序目录即可。保留“球赛下载器数据”和视频目录：为兼容原有记录，数据目录名不变。移动程序后可在界面更改保存位置；旧历史中的绝对路径不会自动迁移。
+
+## 构建
+
+Python 3.11 x64，Windows：
+
+```powershell
+python -m pip install -r requirements.txt
+python build.py
+```
+
+输出：源码目录旁的 app-build/dist/MatchDownloader.exe。
+
+针对下载逻辑的测试：`python -m unittest discover -s tests -v`。
+
+源码不含个人比赛链接、视频、下载记录或凭据。第三方许可证见 licenses/ 与 THIRD_PARTY_NOTICES.md。
