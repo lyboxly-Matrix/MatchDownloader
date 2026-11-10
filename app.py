@@ -347,13 +347,16 @@ class MainWindow(QMainWindow):
                 self.primary.setText("下载视频")
             self.run_job(lambda stop, progress: inspect_bilibili(url, stop), identified)
             return
-        height = self.quality.currentData()
-        key = url + "#quality=" + (str(height) if height else "best")
+        height = self.quality.currentData() or self.bili_heights[0]
+        key = url + "#quality=" + str(height)
         record = self.store.completed(key)
-        legacy = self.store.completed(url)
-        expected = height or self.bili_heights[0]
-        if not record and legacy and legacy.get("height") == expected:
-            record = legacy
+        if record and record.get("height") != height:
+            record = None
+        for legacy_key in (url + "#quality=best", url):
+            if record: break
+            legacy = self.store.completed(legacy_key)
+            if legacy and legacy.get("height") == height:
+                record = legacy
         if record:
             self.confirmed = True
             self.media = Media.from_dict(record)
@@ -710,6 +713,7 @@ def main():
     parser.add_argument("--locate-dir", action="append", default=[])
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--smoke-link", default="")
+    parser.add_argument("--smoke-height", type=int)
     parser.add_argument("--screenshot")
     args = parser.parse_args()
     app = QApplication(sys.argv[:1])
@@ -753,6 +757,9 @@ def main():
         def finish_test():
             if window.bili_ready and not smoke_bili_started[0] and not window.busy:
                 smoke_bili_started[0] = True
+                if args.smoke_height:
+                    index = window.quality.findData(args.smoke_height)
+                    if index >= 0: window.quality.setCurrentIndex(index)
                 window.primary_action()
             if window.local_path and not window.jobs:
                 if args.screenshot:
