@@ -42,7 +42,7 @@ def parse_input(text: str) -> tuple[str, str]:
         parts = urlsplit(text)
         if parts.hostname and parts.path.lower().endswith(".mp4") and not parts.username:
             return "url", text
-    raise UserError("请粘贴“我的足球队”的小程序链接，、B站视频链接，或 MP4 播放地址。")
+    raise UserError("请粘贴“我的足球队”的小程序链接、B站视频链接，或 MP4 播放地址。")
 
 
 def safe_name(value: str) -> str:

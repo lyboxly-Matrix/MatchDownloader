@@ -23,7 +23,7 @@ from engine import (Media, UserError, Paused, parse_input, safe_name, atomic_jso
                     identity, probe_media, inspect_local, download)
 
 APP_NAME = "Match Downloader"
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 ASSETS = Path(__file__).resolve().parent / "assets"
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
@@ -161,6 +161,8 @@ class MainWindow(QMainWindow):
         self.local_path = None
         self.pending_record = None
         self.candidates = []
+        self.bili_ready = False
+        self.bili_heights = []
         self.wait_deadline = 0
         self.auto_start = False
         self.close_when_idle = False
@@ -205,6 +207,9 @@ class MainWindow(QMainWindow):
         self.current_key = ""
         self.pause.hide()
         self.source_row.hide()
+        self.quality_row.hide()
+        self.bili_ready = False
+        self.bili_heights = []
         self.preview.clear_frame()
         self.title.setText("未选择视频")
         self.subtitle.clear()
@@ -220,7 +225,7 @@ class MainWindow(QMainWindow):
 
     def set_busy(self, value, downloading=False):
         self.busy = value
-        for control in (self.link, self.paste, self.choose_path, self.sources, self.rescan):
+        for control in (self.link, self.paste, self.choose_path, self.sources, self.rescan, self.quality):
             control.setEnabled(not value)
         self.filename.setEnabled(not value and not self.local_path)
         self.primary.setEnabled(not value)
@@ -272,6 +277,9 @@ class MainWindow(QMainWindow):
                 self.status("本地视频已被移动，请重新识别。", error=True)
                 self.primary.setText("重新识别")
             return
+        if self.current_key.startswith("https://www.bilibili.com/video/") and self.bili_ready and not self.local_path:
+            self.start_bilibili()
+            return
         if self.media:
             if self.pending_record:
                 self.confirmed = True
@@ -305,17 +313,54 @@ class MainWindow(QMainWindow):
             self.confirmed = False
             self.begin_scan(False)
 
+    def quality_changed(self, index):
+        if not self.bili_ready or self.busy: return
+        self.local_path = None
+        self.media = None
+        self.preview.clear_frame()
+        self.filename.clear()
+        for metric in self.metrics: metric.setText("—")
+        self.badge.setText("选择画质")
+        self.progress_bar.setValue(0)
+        self.filename.setEnabled(True)
+        self.primary.setText("下载视频")
+        self.status("", "")
+
     def start_bilibili(self):
-        from bilibili import download_bilibili
+        from bilibili import download_bilibili, inspect_bilibili
         url, destination = self.current_key, Path(self.save_path.text())
-        record = self.store.completed(url)
+        if not self.bili_ready:
+            self.status("正在获取可用画质…", "")
+            def identified(info):
+                self.bili_heights = info["heights"]
+                self.quality.blockSignals(True)
+                self.quality.clear()
+                self.quality.addItem(f"自动最佳（当前 {self.bili_heights[0]}p）", None)
+                for height in self.bili_heights:
+                    self.quality.addItem(f"{height}p", height)
+                self.quality.blockSignals(False)
+                self.bili_ready = True
+                self.quality_row.show()
+                self.title.setText(info["title"])
+                self.badge.setText("选择画质")
+                self.status("选择画质后下载", "显示当前可访问的画质。")
+                self.primary.setText("下载视频")
+            self.run_job(lambda stop, progress: inspect_bilibili(url, stop), identified)
+            return
+        height = self.quality.currentData()
+        key = url + "#quality=" + (str(height) if height else "best")
+        record = self.store.completed(key)
+        legacy = self.store.completed(url)
+        expected = height or self.bili_heights[0]
+        if not record and legacy and legacy.get("height") == expected:
+            record = legacy
         if record:
             self.confirmed = True
             self.media = Media.from_dict(record)
             self.on_resolved((self.media, inspect_local(Path(record["path"]))[1], record))
             return
         self.confirmed = True
-        self.status("正在解析 B 站视频…", "")
+        self.status("正在下载 B 站视频…", "")
         self.badge.setText("下载中")
         def done(result):
             media, preview, record = result
@@ -327,7 +372,7 @@ class MainWindow(QMainWindow):
             self.metrics[2].setText(human_size(media.size))
             self.filename.setText(media.filename)
             self.on_downloaded(record)
-        self.run_job(lambda stop, progress: download_bilibili(url, destination, stop, progress), done, downloading=True)
+        self.run_job(lambda stop, progress: download_bilibili(url, destination, stop, progress, height), done, downloading=True)
 
     def resolve_known(self, known):
         media = Media.from_dict(known)
@@ -704,7 +749,11 @@ def main():
         QTimer.singleShot(100, window.primary_action)
         deadline = time.monotonic() + 45
         poller = QTimer(window)
+        smoke_bili_started = [False]
         def finish_test():
+            if window.bili_ready and not smoke_bili_started[0] and not window.busy:
+                smoke_bili_started[0] = True
+                window.primary_action()
             if window.local_path and not window.jobs:
                 if args.screenshot:
                     window.grab().save(args.screenshot)

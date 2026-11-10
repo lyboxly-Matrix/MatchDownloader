@@ -21,7 +21,7 @@ python build.py
 
 构建前请将 Windows x64 的 ffmpeg.exe 放入 bin/。发布版已内置合并组件。输出：源码目录旁的 app-build/dist/MatchDownloader.exe。
 
-B站画质和内容可用性取决于平台及登录状态；当前不读取浏览器登录信息。
+B站链接识别后会列出当前可访问的画质，可选自动最佳或具体分辨率。画质和内容可用性取决于平台及登录状态；当前不读取浏览器登录信息。不同画质分别保存，避免覆盖或误判已有文件。
 
 针对下载逻辑的测试：`python -m unittest discover -s tests -v`。
 

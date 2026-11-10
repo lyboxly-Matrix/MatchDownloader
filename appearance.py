@@ -213,6 +213,17 @@ def build_window(w, preview_type, version):
     w.source_row.hide()
     outer.addWidget(w.source_row)
 
+    w.quality_row = QWidget()
+    qr = QHBoxLayout(w.quality_row)
+    qr.setContentsMargins(0, 0, 0, 0)
+    qr.addWidget(text('画质', 'muted'))
+    w.quality = QComboBox()
+    w.quality.setAccessibleName('B站视频画质')
+    w.quality.currentIndexChanged.connect(w.quality_changed)
+    qr.addWidget(w.quality, 1)
+    w.quality_row.hide()
+    outer.addWidget(w.quality_row)
+
     card = QFrame()
     card.setObjectName('card')
     cl = QVBoxLayout(card)
