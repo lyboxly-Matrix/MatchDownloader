@@ -5,3 +5,4 @@ app-build/
 球赛下载器数据/
 视频/
 *.log
+bin/

@@ -31,11 +31,18 @@ def parse_input(text: str) -> tuple[str, str]:
     match = re.search(r"#小程序://我的足球队/([A-Za-z0-9]+)(?![A-Za-z0-9])", text)
     if match:
         return "share", f"#小程序://我的足球队/{match.group(1)}"
+    bili = re.search(r"https?://(?:www\.|m\.)?bilibili\.com/video/(BV[A-Za-z0-9]+)(?:\?[^\s]*)?", text, re.I)
+    if bili:
+        parts = urlsplit(bili.group(0))
+        from urllib.parse import parse_qs
+        page = parse_qs(parts.query).get("p", ["1"])[0]
+        if not page.isdigit() or int(page) < 1: page = "1"
+        return "bilibili", f"https://www.bilibili.com/video/{bili.group(1)}?p={page}"
     if text.startswith(("https://", "http://")):
         parts = urlsplit(text)
         if parts.hostname and parts.path.lower().endswith(".mp4") and not parts.username:
             return "url", text
-    raise UserError("请粘贴“我的足球队”的小程序链接，或一个 MP4 播放地址。")
+    raise UserError("请粘贴“我的足球队”的小程序链接，、B站视频链接，或 MP4 播放地址。")
 
 
 def safe_name(value: str) -> str:

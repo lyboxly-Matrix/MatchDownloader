@@ -23,7 +23,7 @@ from engine import (Media, UserError, Paused, parse_input, safe_name, atomic_jso
                     identity, probe_media, inspect_local, download)
 
 APP_NAME = "Match Downloader"
-VERSION = "2.1.1"
+VERSION = "2.2.0"
 ASSETS = Path(__file__).resolve().parent / "assets"
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
@@ -287,6 +287,9 @@ class MainWindow(QMainWindow):
             return
         self.store.data["last_input"] = self.current_key
         self.store.save()
+        if kind == "bilibili":
+            self.start_bilibili()
+            return
         known = self.store.known(self.current_key)
         self.auto_start = kind == "url" or bool(known)
         self.progress_bar.setRange(0, 0)
@@ -301,6 +304,30 @@ class MainWindow(QMainWindow):
         else:
             self.confirmed = False
             self.begin_scan(False)
+
+    def start_bilibili(self):
+        from bilibili import download_bilibili
+        url, destination = self.current_key, Path(self.save_path.text())
+        record = self.store.completed(url)
+        if record:
+            self.confirmed = True
+            self.media = Media.from_dict(record)
+            self.on_resolved((self.media, inspect_local(Path(record["path"]))[1], record))
+            return
+        self.confirmed = True
+        self.status("正在解析 B 站视频…", "")
+        self.badge.setText("下载中")
+        def done(result):
+            media, preview, record = result
+            self.media = media
+            self.preview.set_frame(preview)
+            self.title.setText(media.title)
+            self.metrics[0].setText(f"{media.height}p")
+            self.metrics[1].setText(human_time(media.duration))
+            self.metrics[2].setText(human_size(media.size))
+            self.filename.setText(media.filename)
+            self.on_downloaded(record)
+        self.run_job(lambda stop, progress: download_bilibili(url, destination, stop, progress), done, downloading=True)
 
     def resolve_known(self, known):
         media = Media.from_dict(known)

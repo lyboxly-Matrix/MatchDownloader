@@ -189,7 +189,7 @@ def build_window(w, preview_type, version):
 
     row = QHBoxLayout()
     w.link = QLineEdit()
-    w.link.setPlaceholderText('粘贴小程序链接，或 MP4 播放地址')
+    w.link.setPlaceholderText('粘贴小程序、B站视频链接或 MP4 地址')
     w.link.setAccessibleName('视频链接')
     w.link.setMinimumHeight(38)
     w.link.setClearButtonEnabled(True)

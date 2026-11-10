@@ -17,6 +17,8 @@ PyInstaller.__main__.run([
     "--name", "MatchDownloader",
     "--icon", str(ROOT / "assets/app.ico"),
     "--add-data", str(ROOT / "assets") + ";assets",
+    "--add-binary", str(ROOT / "bin/ffmpeg.exe") + ";bin",
+    "--collect-all", "yt_dlp",
     "--add-data", str(ROOT / "licenses") + ";licenses",
     "--add-data", str(ROOT / "THIRD_PARTY_NOTICES.md") + ";.",
     "--exclude-module", "numpy", "--exclude-module", "tkinter",
