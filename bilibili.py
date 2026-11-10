@@ -3,6 +3,8 @@ import hashlib
 import os
 import sys
 import time
+if not getattr(sys, "frozen", False):
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "vendor"))
 import yt_dlp
 from engine import Media, UserError, Paused, inspect_local
 

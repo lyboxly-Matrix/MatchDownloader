@@ -6,6 +6,7 @@ import PyInstaller.__main__
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT.parent / "app-build"
+sys.path.insert(0, str(ROOT / "vendor"))
 os.environ["PYINSTALLER_CONFIG_DIR"] = str(BUILD / "cache")
 # Prevent unrelated tools on PATH (for example Poppler's ICU) from being
 # mistaken for the Windows/Qt runtime used by this application.

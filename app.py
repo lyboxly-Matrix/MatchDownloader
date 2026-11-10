@@ -23,7 +23,7 @@ from engine import (Media, UserError, Paused, parse_input, safe_name, atomic_jso
                     identity, probe_media, inspect_local, download)
 
 APP_NAME = "Match Downloader"
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 ASSETS = Path(__file__).resolve().parent / "assets"
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 

@@ -6,3 +6,4 @@ app-build/
 视频/
 *.log
 bin/
+vendor/

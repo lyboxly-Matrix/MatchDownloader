@@ -22,5 +22,5 @@
 
 ## B站支持组件
 
-- yt-dlp 2026.06.09：Unlicense，源代码和许可证 https://github.com/yt-dlp/yt-dlp/tree/2026.06.09 。
+- yt-dlp 2026.10.26：Unlicense，源代码和许可证 https://github.com/yt-dlp/yt-dlp/tree/2026.10.26 。
 - FFmpeg 8.1.1 Windows full build：GPL 版本，源代码 https://ffmpeg.org/releases/ ，许可证见 licenses/GPL-3.0.txt 。
