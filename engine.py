@@ -31,6 +31,13 @@ def parse_input(text: str) -> tuple[str, str]:
     match = re.search(r"#小程序://我的足球队/([A-Za-z0-9]+)(?![A-Za-z0-9])", text)
     if match:
         return "share", f"#小程序://我的足球队/{match.group(1)}"
+    youtube = re.search(r"https?://(?:www\.|m\.)?(?:youtube\.com/watch\?[^\s]+|youtu\.be/[A-Za-z0-9_-]{11}[^\s]*)", text, re.I)
+    if youtube:
+        from urllib.parse import parse_qs
+        parts = urlsplit(youtube.group(0))
+        video_id = parts.path.strip('/') if parts.hostname.lower() == 'youtu.be' else parse_qs(parts.query.replace('\\&', '&')).get('v', [''])[0]
+        if re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+            return 'youtube', f'https://www.youtube.com/watch?v={video_id}'
     bili = re.search(r"https?://(?:www\.|m\.)?bilibili\.com/video/(BV[A-Za-z0-9]+)(?:\?[^\s]*)?", text, re.I)
     if bili:
         parts = urlsplit(bili.group(0))
@@ -42,7 +49,7 @@ def parse_input(text: str) -> tuple[str, str]:
         parts = urlsplit(text)
         if parts.hostname and parts.path.lower().endswith(".mp4") and not parts.username:
             return "url", text
-    raise UserError("请粘贴“我的足球队”的小程序链接、B站视频链接，或 MP4 播放地址。")
+    raise UserError("请粘贴“我的足球队”的小程序链接、B站或 YouTube 视频链接，或 MP4 播放地址。")
 
 
 def safe_name(value: str) -> str:

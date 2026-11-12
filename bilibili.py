@@ -20,9 +20,9 @@ def inspect_bilibili(url, stop):
                           if f.get("height") and f.get("vcodec") not in (None, "none")
                           and f.get("ext") == "mp4"}, reverse=True)
         if not heights: raise UserError("未找到可下载的 MP4 画质。")
-        return {"title": info.get("title") or "B站视频", "heights": heights}
+        return {"title": info.get("title") or "网络视频", "heights": heights}
     except yt_dlp.utils.DownloadError as e:
-        raise UserError(f"B站识别失败：{str(e)[:200]}") from e
+        raise UserError(f"视频识别失败：{str(e)[:200]}") from e
 
 
 def download_bilibili(url, destination, stop, progress, height=None):
@@ -71,4 +71,4 @@ def download_bilibili(url, destination, stop, progress, height=None):
     except Paused: raise
     except yt_dlp.utils.DownloadError as e:
         if stop.is_set(): raise Paused("已暂停；临时文件会保留。")
-        raise UserError(f"B站下载失败：{str(e)[:200]}") from e
+        raise UserError(f"视频下载失败：{str(e)[:200]}") from e

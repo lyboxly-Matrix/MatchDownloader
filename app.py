@@ -23,7 +23,7 @@ from engine import (Media, UserError, Paused, parse_input, safe_name, atomic_jso
                     identity, probe_media, inspect_local, download)
 
 APP_NAME = "Match Downloader"
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 ASSETS = Path(__file__).resolve().parent / "assets"
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 
@@ -277,7 +277,7 @@ class MainWindow(QMainWindow):
                 self.status("本地视频已被移动，请重新识别。", error=True)
                 self.primary.setText("重新识别")
             return
-        if self.current_key.startswith("https://www.bilibili.com/video/") and self.bili_ready and not self.local_path:
+        if self.current_key.startswith(("https://www.bilibili.com/video/", "https://www.youtube.com/watch?")) and self.bili_ready and not self.local_path:
             self.start_bilibili()
             return
         if self.media:
@@ -295,7 +295,7 @@ class MainWindow(QMainWindow):
             return
         self.store.data["last_input"] = self.current_key
         self.store.save()
-        if kind == "bilibili":
+        if kind in ("bilibili", "youtube"):
             self.start_bilibili()
             return
         known = self.store.known(self.current_key)
@@ -363,7 +363,7 @@ class MainWindow(QMainWindow):
             self.on_resolved((self.media, inspect_local(Path(record["path"]))[1], record))
             return
         self.confirmed = True
-        self.status("正在下载 B 站视频…", "")
+        self.status("正在下载视频…", "")
         self.badge.setText("下载中")
         def done(result):
             media, preview, record = result

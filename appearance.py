@@ -189,7 +189,7 @@ def build_window(w, preview_type, version):
 
     row = QHBoxLayout()
     w.link = QLineEdit()
-    w.link.setPlaceholderText('粘贴小程序、B站视频链接或 MP4 地址')
+    w.link.setPlaceholderText('粘贴小程序、B站、YouTube 或 MP4 地址')
     w.link.setAccessibleName('视频链接')
     w.link.setMinimumHeight(38)
     w.link.setClearButtonEnabled(True)
@@ -218,7 +218,7 @@ def build_window(w, preview_type, version):
     qr.setContentsMargins(0, 0, 0, 0)
     qr.addWidget(text('画质', 'muted'))
     w.quality = QComboBox()
-    w.quality.setAccessibleName('B站视频画质')
+    w.quality.setAccessibleName('视频画质')
     w.quality.currentIndexChanged.connect(w.quality_changed)
     qr.addWidget(w.quality, 1)
     w.quality_row.hide()
