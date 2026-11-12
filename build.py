@@ -15,7 +15,7 @@ os.environ["PATH"] = os.pathsep.join([str(Path(sys.executable).parent),
                                     str(windows / "System32"), str(windows)])
 PyInstaller.__main__.run([
     "--noconfirm", "--clean", "--onefile", "--windowed",
-    "--name", "MatchDownloader",
+    "--name", "VideoCatch",
     "--icon", str(ROOT / "assets/app.ico"),
     "--add-data", str(ROOT / "assets") + ";assets",
     "--add-binary", str(ROOT / "bin/ffmpeg.exe") + ";bin",

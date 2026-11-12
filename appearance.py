@@ -177,7 +177,7 @@ def build_window(w, preview_type, version):
     outer = QVBoxLayout(w.backdrop)
     outer.setContentsMargins(16, 6, 16, 16)
     outer.setSpacing(12)
-    w.titlebar = TitleBar(w, 'Match Downloader')
+    w.titlebar = TitleBar(w, 'VideoCatch')
     w.theme_selector = QComboBox()
     w.theme_selector.setAccessibleName('界面主题')
     w.theme_selector.addItems(THEMES)
